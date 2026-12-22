@@ -65,7 +65,19 @@
 
                     <span>{{ transaction.category }}</span>
                 </div>
+                <form action="{{ url_for('delete_expense', transaction_id=transaction._id) }}"
+                        method="POST">
 
+                     <button type="submit">Delete</button>
+
+                </form>
+<!-- Why are we using POST instead of GET?
+
+Because deleting data changes the database. GET requests should retrieve information, not perform destructive actions.    -->
+                <a href="{{ url_for('edit_expense', transaction_id=transaction._id) }}">
+                    Edit
+                </a>
+<!-- Now each transaction will have an Edit option. -->
             {% else %}
 
                 <p>No transactions added yet.</p>

@@ -9,5 +9,5 @@ db = client["expense_tracker"]
 
 # Select collection
 transactions_collection = db["transactions"]
-
+budgets_collection = db["budgets"]
 print("MongoDB connected successfully!")

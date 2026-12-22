@@ -34,3 +34,127 @@ input {
     background-color: white;
     border-radius: 6px;
 }
+.dashboard {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    margin: 30px auto;
+    flex-wrap: wrap;
+}
+
+.card {
+    padding: 25px;
+    width: 220px;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.income-card {
+    border-left: 5px solid green;
+}
+
+.expense-card {
+    border-left: 5px solid red;
+}
+
+.balance-card {
+    border-left: 5px solid blue;
+}
+
+.card h3 {
+    color: #555;
+}
+
+.card h2 {
+    font-size: 26px;
+}
+/* SPENDING ANALYSIS */
+.analytics {
+    background: white;
+    padding: 25px;
+    margin: 25px auto;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.analytics h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.chart-container {
+    max-width: 420px;
+    height: 350px;
+    margin: auto;
+}
+/* MONTHLY BUDGET */
+.budget-section {
+    background: white;
+    padding: 25px;
+    margin: 25px auto;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.budget-section h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.budget-section form {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.budget-section input {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.budget-details {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 25px;
+}
+/* BUDGET PROGRESS BAR */
+.budget-progress {
+    width: 100%;
+    height: 18px;
+    background: #e5e5e5;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 15px;
+}
+
+.budget-progress-bar {
+    height: 100%;
+    background: #6c9a8b;
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+/* BUDGET WARNINGS */
+.budget-warning {
+    color: #d93025;
+    background: #fde8e7;
+    padding: 12px;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+.budget-alert {
+    color: #a66a00;
+    background: #fff3cd;
+    padding: 12px;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: bold;
+    margin-top: 15px;
+}

@@ -1,0 +1,107 @@
+
+{% extends "base.html" %}
+
+{% block title %}Budgets | RupeeFlow{% endblock %}
+
+{% block page_heading %}Budgets{% endblock %}
+
+{% block content %}
+
+<section class="budget-page">
+
+    <div class="page-intro">
+        <h2>Monthly Budget Planner</h2>
+        <p>Plan your spending and stay in control of your money.</p>
+    </div>
+
+    <!-- BUDGET SUMMARY -->
+    <div class="budget-cards">
+
+        <div class="budget-card">
+            <p>Monthly Budget</p>
+            <h2>₹{{ "%.2f"|format(monthly_budget) }}</h2>
+        </div>
+
+        <div class="budget-card">
+            <p>Amount Spent</p>
+            <h2>₹{{ "%.2f"|format(monthly_expenses) }}</h2>
+        </div>
+
+        <div class="budget-card">
+            <p>Remaining Budget</p>
+            <h2>₹{{ "%.2f"|format(remaining_budget) }}</h2>
+        </div>
+
+    </div>
+
+    <!-- SET BUDGET -->
+    <div class="budget-planner">
+
+        <h3>Set Your Monthly Budget</h3>
+        <p>Choose how much you want to spend this month.</p>
+
+        <form action="/set-budget" method="POST">
+
+            <input
+                type="number"
+                name="budget"
+                placeholder="Enter monthly budget"
+                min="0.01"
+                step="0.01"
+                required
+            >
+
+            <button type="submit">Save Budget</button>
+
+        </form>
+
+    </div>
+
+    <!-- BUDGET PROGRESS -->
+    <div class="budget-progress-card">
+
+        <h3>Budget Usage</h3>
+
+        <div class="progress-info">
+            <span>Monthly spending</span>
+            <strong>{{ "%.1f"|format(budget_percentage) }}%</strong>
+        </div>
+
+        <div class="budget-progress">
+            <div
+                class="budget-progress-bar"
+                style="width: {{ [budget_percentage, 100]|min }}%;">
+            </div>
+        </div>
+
+        {% if monthly_budget <= 0 %}
+
+            <p class="budget-message">
+                Set a monthly budget to start tracking your spending.
+            </p>
+
+        {% elif monthly_expenses > monthly_budget %}
+
+            <p class="budget-warning">
+                You have exceeded your monthly budget!
+            </p>
+
+        {% elif budget_percentage >= 80 %}
+
+            <p class="budget-alert">
+                You have used more than 80% of your monthly budget.
+            </p>
+
+        {% else %}
+
+            <p class="budget-success">
+                You're within your monthly budget. Keep it up!
+            </p>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

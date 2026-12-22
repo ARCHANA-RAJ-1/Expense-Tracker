@@ -28,7 +28,92 @@ def transactions():
         "transactions.html",
         transactions=all_transactions
     )
+# BUDGETS PAGE
+@app.route("/budgets")
+def budgets():
 
+    current_month = datetime.now().strftime("%Y-%m")
+
+    # Fetch current month's budget
+    budget_data = budgets_collection.find_one({
+        "month": current_month
+    })
+
+    monthly_budget = budget_data["amount"] if budget_data else 0
+
+    # Calculate current month's expenses
+    all_transactions = list(transactions_collection.find())
+
+    monthly_expenses = 0
+
+    for transaction in all_transactions:
+
+        if (
+            transaction["type"] == "expense"
+            and transaction.get("date", "").startswith(current_month)
+        ):
+            monthly_expenses += transaction["amount"]
+
+    # Calculate remaining budget
+    remaining_budget = monthly_budget - monthly_expenses
+
+    # Calculate budget percentage
+    if monthly_budget > 0:
+        budget_percentage = (monthly_expenses / monthly_budget) * 100
+    else:
+        budget_percentage = 0
+
+    return render_template(
+        "budgets.html",
+        monthly_budget=monthly_budget,
+        monthly_expenses=monthly_expenses,
+        remaining_budget=remaining_budget,
+        budget_percentage=budget_percentage
+    )
+
+# ANALYTICS PAGE
+@app.route("/analytics")
+def analytics():
+
+    # Fetch all transactions
+    transactions = list(transactions_collection.find())
+
+    total_income = 0
+    total_expenses = 0
+    category_totals = {}
+
+    for transaction in transactions:
+
+        if transaction["type"] == "income":
+            total_income += transaction["amount"]
+
+        elif transaction["type"] == "expense":
+
+            total_expenses += transaction["amount"]
+
+            category = transaction["category"]
+
+            if category in category_totals:
+                category_totals[category] += transaction["amount"]
+            else:
+                category_totals[category] = transaction["amount"]
+
+    balance = total_income - total_expenses
+
+    return render_template(
+        "analytics.html",
+        total_income=total_income,
+        total_expenses=total_expenses,
+        balance=balance,
+        category_labels=list(category_totals.keys()),
+        category_values=list(category_totals.values())
+    )
+
+# SETTINGS PAGE
+@app.route("/settings")
+def settings():
+
+    return render_template("settings.html")
 
 @app.route("/")
 def home():

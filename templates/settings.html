@@ -1,0 +1,99 @@
+
+{% extends "base.html" %}
+
+{% block title %}Settings | RupeeFlow{% endblock %}
+
+{% block page_heading %}Settings{% endblock %}
+
+{% block content %}
+
+<section class="settings-page">
+
+    <div class="page-intro">
+        <h2>Account Settings</h2>
+        <p>Manage your application preferences.</p>
+    </div>
+
+    <!-- PROFILE SETTINGS -->
+    <div class="settings-card">
+
+        <div class="settings-heading">
+            <h3>Profile Information</h3>
+            <p>Your personal account details.</p>
+        </div>
+
+        <div class="profile-preview">
+            <div class="settings-avatar">U</div>
+
+            <div>
+                <h4>RupeeFlow User</h4>
+                <p>Personal Account</p>
+            </div>
+        </div>
+
+        <div class="settings-field">
+            <label>Display Name</label>
+            <input type="text" value="RupeeFlow User" disabled>
+        </div>
+
+        <div class="settings-field">
+            <label>Account Type</label>
+            <input type="text" value="Personal Account" disabled>
+        </div>
+
+        <p class="settings-note">
+            Profile editing will be available after account authentication is implemented.
+        </p>
+
+    </div>
+
+
+    <!-- APPLICATION PREFERENCES -->
+    <div class="settings-card">
+
+        <div class="settings-heading">
+            <h3>Application Preferences</h3>
+            <p>Basic information about your RupeeFlow setup.</p>
+        </div>
+
+        <div class="settings-field">
+            <label>Currency</label>
+            <select disabled>
+                <option selected>Indian Rupee (₹ INR)</option>
+            </select>
+        </div>
+
+        <div class="settings-field">
+            <label>Application Name</label>
+            <input type="text" value="RupeeFlow" disabled>
+        </div>
+
+        <div class="settings-field">
+            <label>Theme</label>
+            <select disabled>
+                <option selected>Light Theme</option>
+            </select>
+        </div>
+
+    </div>
+
+
+    <!-- ABOUT -->
+    <div class="settings-card about-card">
+
+        <h3>About RupeeFlow</h3>
+
+        <p>Your Money. Your Momentum.</p>
+
+        <p>
+            RupeeFlow helps you track income, manage expenses,
+            plan monthly budgets and understand your spending habits.
+        </p>
+
+        <span>Version 1.0</span>
+
+    </div>
+
+</section>
+
+{% endblock %}

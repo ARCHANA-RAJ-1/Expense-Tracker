@@ -1,0 +1,136 @@
+
+{% extends "base.html" %}
+
+{% block title %}Analytics | RupeeFlow{% endblock %}
+
+{% block page_heading %}Analytics{% endblock %}
+
+{% block content %}
+
+<section class="analytics-page">
+
+    <div class="page-intro">
+        <h2>Financial Analytics</h2>
+        <p>Understand your spending patterns and financial activity.</p>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="analytics-cards">
+
+        <div class="analytics-card">
+            <p>Total Income</p>
+            <h2>₹{{ "%.2f"|format(total_income) }}</h2>
+        </div>
+
+        <div class="analytics-card">
+            <p>Total Expenses</p>
+            <h2>₹{{ "%.2f"|format(total_expenses) }}</h2>
+        </div>
+
+        <div class="analytics-card">
+            <p>Available Balance</p>
+            <h2>₹{{ "%.2f"|format(balance) }}</h2>
+        </div>
+
+    </div>
+
+    <!-- INCOME VS EXPENSE -->
+    <div class="analytics-chart-card">
+        <h3>Income vs Expenses</h3>
+        <div class="analytics-chart-container">
+            <canvas id="incomeExpenseChart"></canvas>
+        </div>
+    </div>
+
+    <!-- CATEGORY ANALYSIS -->
+    <div class="analytics-chart-card">
+        <h3>Category-wise Spending</h3>
+        <div class="analytics-chart-container">
+            <canvas id="categoryChart"></canvas>
+        </div>
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+    const totalIncome = {{ total_income|tojson }};
+    const totalExpenses = {{ total_expenses|tojson }};
+
+    const categoryLabels = {{ category_labels|tojson }};
+    const categoryValues = {{ category_values|tojson }};
+
+    // INCOME VS EXPENSE CHART
+
+    new Chart(document.getElementById("incomeExpenseChart"), {
+
+        type: "bar",
+
+        data: {
+            labels: ["Income", "Expenses"],
+
+            datasets: [{
+                label: "Amount (₹)",
+                data: [totalIncome, totalExpenses],
+                backgroundColor: ["#23866A", "#D46C65"],
+                borderRadius: 8
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+
+    });
+
+
+    // CATEGORY-WISE SPENDING CHART
+
+    new Chart(document.getElementById("categoryChart"), {
+
+        type: "doughnut",
+
+        data: {
+            labels: categoryLabels,
+
+            datasets: [{
+                data: categoryValues,
+                backgroundColor: [
+                    "#C6A15B",
+                    "#23866A",
+                    "#536A91",
+                    "#D46C65",
+                    "#8B79B5",
+                    "#55A6A0"
+                ],
+                borderWidth: 2
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+        }
+
+    });
+
+</script>
+
+{% endblock %}

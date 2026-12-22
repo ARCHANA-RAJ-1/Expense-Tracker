@@ -30,33 +30,40 @@
                 </div>
             </div>
 
+            
             <div class="sidebar-menu">
 
                 <p class="menu-heading">MAIN MENU</p>
 
-                <a href="/" class="nav-link active">
+                <a href="{{ url_for('home') }}"
+                class="nav-link {% if request.endpoint == 'home' %}active{% endif %}">
                     <span>◈</span> Dashboard
                 </a>
 
-                <a href="/transactions" class="nav-link">
+                <a href="{{ url_for('transactions') }}"
+                class="nav-link {% if request.endpoint == 'transactions' %}active{% endif %}">
                     <span>⇄</span> Transactions
                 </a>
 
-                <a href="/budgets" class="nav-link">
+                <a href="{{ url_for('budgets') }}"
+                class="nav-link {% if request.endpoint == 'budgets' %}active{% endif %}">
                     <span>▤</span> Budgets
                 </a>
 
-                <a href="/analytics" class="nav-link">
+                <a href="{{ url_for('analytics') }}"
+                class="nav-link {% if request.endpoint == 'analytics' %}active{% endif %}">
                     <span>▥</span> Analytics
                 </a>
 
                 <p class="menu-heading">PREFERENCES</p>
 
-                <a href="/settings" class="nav-link">
+                <a href="{{ url_for('settings') }}"
+                class="nav-link {% if request.endpoint == 'settings' %}active{% endif %}">
                     <span>⚙</span> Settings
                 </a>
 
             </div>
+
 
             <div class="sidebar-footer">
                 <div class="footer-icon">₹</div>

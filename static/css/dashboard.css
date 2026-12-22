@@ -861,3 +861,365 @@ a {
         flex-direction: column;
     }
 }
+
+/* =================================
+   RUPEEFLOW BUDGETS PAGE
+================================= */
+
+.budget-page {
+    width: 100%;
+}
+
+.budget-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin: 25px 0;
+}
+
+.budget-card {
+    background: var(--white);
+    padding: 25px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 4px 15px rgba(16, 29, 53, 0.04);
+}
+
+.budget-card p {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-bottom: 14px;
+}
+
+.budget-card h2 {
+    color: var(--navy);
+    font-size: 25px;
+    overflow-wrap: anywhere;
+}
+
+.budget-card:first-child {
+    border-top: 4px solid var(--gold);
+}
+
+.budget-card:nth-child(2) {
+    border-top: 4px solid #D46C65;
+}
+
+.budget-card:nth-child(3) {
+    border-top: 4px solid var(--emerald);
+}
+
+.budget-planner,
+.budget-progress-card {
+    background: var(--white);
+    padding: 27px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 23px;
+    box-shadow: 0 4px 15px rgba(16, 29, 53, 0.04);
+}
+
+.budget-planner h3,
+.budget-progress-card h3 {
+    color: var(--navy);
+    font-size: 17px;
+    margin-bottom: 10px;
+}
+
+.budget-planner p {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.budget-planner form {
+    display: flex;
+    gap: 12px;
+}
+
+.budget-planner input {
+    flex: 1;
+    height: 45px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+    background: #FAFBFD;
+}
+
+.budget-planner input:focus {
+    border-color: var(--gold);
+}
+
+.budget-planner button {
+    padding: 0 23px;
+    border: none;
+    border-radius: 8px;
+    background: var(--navy);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.budget-planner button:hover {
+    background: var(--emerald);
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    margin: 22px 0 12px;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.progress-info strong {
+    color: var(--navy);
+}
+
+.budget-success {
+    color: var(--emerald);
+    background: #E7F5EF;
+    padding: 13px;
+    border-radius: 8px;
+    margin-top: 18px;
+    font-size: 13px;
+}
+
+@media (max-width: 900px) {
+    .budget-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .budget-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .budget-planner,
+    .budget-progress-card {
+        padding: 20px;
+    }
+
+    .budget-planner form {
+        flex-direction: column;
+    }
+
+    .budget-planner input,
+    .budget-planner button {
+        width: 100%;
+        height: 45px;
+    }
+}
+
+/* =================================
+   RUPEEFLOW ANALYTICS PAGE
+================================= */
+
+.analytics-page {
+    width: 100%;
+}
+
+.analytics-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin: 25px 0;
+}
+
+.analytics-card {
+    background: var(--white);
+    padding: 25px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 4px 15px rgba(16, 29, 53, 0.04);
+}
+
+.analytics-card p {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-bottom: 14px;
+}
+
+.analytics-card h2 {
+    color: var(--navy);
+    font-size: 25px;
+    overflow-wrap: anywhere;
+}
+
+.analytics-card:first-child {
+    border-top: 4px solid var(--emerald);
+}
+
+.analytics-card:nth-child(2) {
+    border-top: 4px solid #D46C65;
+}
+
+.analytics-card:nth-child(3) {
+    border-top: 4px solid var(--gold);
+}
+
+.analytics-chart-card {
+    background: var(--white);
+    padding: 27px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 23px;
+    box-shadow: 0 4px 15px rgba(16, 29, 53, 0.04);
+}
+
+.analytics-chart-card h3 {
+    color: var(--navy);
+    font-size: 17px;
+    margin-bottom: 25px;
+}
+
+.analytics-chart-container {
+    position: relative;
+    width: 100%;
+    height: 340px;
+}
+
+@media (max-width: 900px) {
+    .analytics-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .analytics-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .analytics-card,
+    .analytics-chart-card {
+        padding: 20px;
+    }
+
+    .analytics-chart-container {
+        height: 280px;
+    }
+}
+
+/* =================================
+   RUPEEFLOW SETTINGS PAGE
+================================= */
+
+.settings-page {
+    width: 100%;
+}
+
+.settings-card {
+    background: var(--white);
+    padding: 27px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin: 25px 0;
+    box-shadow: 0 4px 15px rgba(16, 29, 53, 0.04);
+}
+
+.settings-heading {
+    margin-bottom: 23px;
+}
+
+.settings-heading h3,
+.about-card h3 {
+    color: var(--navy);
+    font-size: 17px;
+    margin-bottom: 8px;
+}
+
+.settings-heading p {
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.profile-preview {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 18px;
+    background: #F8F9FB;
+    border-radius: 10px;
+    margin-bottom: 23px;
+}
+
+.settings-avatar {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--navy);
+    color: var(--gold);
+    border-radius: 50%;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.profile-preview h4 {
+    color: var(--navy);
+    font-size: 14px;
+}
+
+.profile-preview p {
+    color: var(--text-muted);
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+.settings-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 19px;
+}
+
+.settings-field label {
+    color: var(--text-dark);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.settings-field input,
+.settings-field select {
+    width: 100%;
+    height: 45px;
+    padding: 0 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #F8F9FB;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.settings-note {
+    color: #987638;
+    background: #FBF6EA;
+    padding: 13px;
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+.about-card p {
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 12px 0;
+}
+
+.about-card span {
+    display: inline-block;
+    color: var(--emerald);
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 8px;
+}
+
+@media (max-width: 650px) {
+    .settings-card {
+        padding: 20px;
+    }
+}
+

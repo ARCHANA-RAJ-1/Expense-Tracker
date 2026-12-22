@@ -1,39 +1,60 @@
 
-form {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    max-width: 350px;
-    margin: 25px auto;
+/* GENERAL PAGE STYLING */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
 }
 
-input {
-    padding: 12px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    font-size: 15px;
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f6fb;
+    color: #333;
+    line-height: 1.6;
 }
 
-.transactions {
-    max-width: 600px;
-    margin: 40px auto;
-    padding: 25px;
+main {
+    width: 90%;
+    max-width: 1100px;
+    margin: 30px auto;
+}
+
+/* HEADER */
+header {
+    background: #263b5e;
+    color: white;
     text-align: center;
+    padding: 35px 20px;
 }
 
-.transactions h2 {
+header h1 {
+    font-size: 32px;
+    margin-bottom: 5px;
+}
+
+header p {
+    color: #dce5f3;
+}
+
+/* COMMON SECTIONS */
+.welcome,
+.budget-section,
+.analytics,
+.transactions {
+    background: white;
+    padding: 25px;
+    margin: 25px auto;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+}
+
+section h2 {
+    text-align: center;
     margin-bottom: 20px;
+    color: #263b5e;
 }
 
-.transaction {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 15px;
-    margin-bottom: 10px;
-    background-color: white;
-    border-radius: 6px;
-}
+/* DASHBOARD CARDS */
 .dashboard {
     display: flex;
     justify-content: center;
@@ -44,84 +65,107 @@ input {
 
 .card {
     padding: 25px;
-    width: 220px;
+    flex: 1;
+    min-width: 200px;
+    max-width: 300px;
     border-radius: 12px;
     background: white;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-}
-
-.income-card {
-    border-left: 5px solid green;
-}
-
-.expense-card {
-    border-left: 5px solid red;
-}
-
-.balance-card {
-    border-left: 5px solid blue;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 .card h3 {
-    color: #555;
+    color: #666;
+    font-size: 16px;
 }
 
 .card h2 {
     font-size: 26px;
+    margin-top: 10px;
 }
-/* SPENDING ANALYSIS */
-.analytics {
-    background: white;
-    padding: 25px;
+
+.income-card {
+    border-left: 5px solid #299d68;
+}
+
+.expense-card {
+    border-left: 5px solid #df5555;
+}
+
+.balance-card {
+    border-left: 5px solid #4779c7;
+}
+
+/* FORMS */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    max-width: 350px;
     margin: 25px auto;
-    border-radius: 12px;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
 }
 
-.analytics h2 {
-    text-align: center;
-    margin-bottom: 20px;
+input,
+select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d5d9e2;
+    border-radius: 7px;
+    font-size: 15px;
+    background: white;
 }
 
-.chart-container {
-    max-width: 420px;
-    height: 350px;
-    margin: auto;
+input:focus,
+select:focus {
+    outline: none;
+    border-color: #4779c7;
+    box-shadow: 0 0 0 2px rgba(71, 121, 199, 0.12);
 }
+
+/* BUTTONS */
+button {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 7px;
+    background: #355b91;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+button:hover {
+    background: #263b5e;
+}
+
 /* MONTHLY BUDGET */
-.budget-section {
-    background: white;
-    padding: 25px;
-    margin: 25px auto;
-    border-radius: 12px;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
-}
-
-.budget-section h2 {
-    text-align: center;
-    margin-bottom: 20px;
-}
-
 .budget-section form {
     display: flex;
+    flex-direction: row;
     gap: 12px;
     justify-content: center;
     flex-wrap: wrap;
+    max-width: 550px;
 }
 
-.budget-section input {
-    padding: 12px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
+.budget-section form input {
+    flex: 1;
+    min-width: 180px;
 }
 
 .budget-details {
     display: flex;
     justify-content: space-around;
+    align-items: center;
     flex-wrap: wrap;
     gap: 15px;
     margin-top: 25px;
 }
+
+.budget-details h3 {
+    font-size: 16px;
+}
+
 /* BUDGET PROGRESS BAR */
 .budget-progress {
     width: 100%;
@@ -138,6 +182,7 @@ input {
     border-radius: 20px;
     transition: width 0.4s ease;
 }
+
 /* BUDGET WARNINGS */
 .budget-warning {
     color: #d93025;
@@ -157,4 +202,87 @@ input {
     text-align: center;
     font-weight: bold;
     margin-top: 15px;
+}
+
+/* SPENDING ANALYSIS */
+.chart-container {
+    max-width: 420px;
+    height: 350px;
+    margin: auto;
+}
+
+/* TRANSACTION HISTORY */
+.transactions {
+    max-width: 900px;
+    text-align: center;
+}
+
+.transaction {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 15px;
+    margin-bottom: 10px;
+    background: #f4f6fb;
+    border-radius: 8px;
+}
+
+.transactions a {
+    display: inline-block;
+    color: #355b91;
+    text-decoration: none;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+.transactions a:hover {
+    text-decoration: underline;
+}
+
+/* MOBILE RESPONSIVENESS */
+@media (max-width: 600px) {
+
+    main {
+        width: 94%;
+    }
+
+    header h1 {
+        font-size: 25px;
+    }
+
+    .dashboard {
+        gap: 15px;
+    }
+
+    .card {
+        max-width: 100%;
+        width: 100%;
+    }
+
+    .welcome,
+    .budget-section,
+    .analytics,
+    .transactions {
+        padding: 18px;
+    }
+
+    .budget-section form {
+        flex-direction: column;
+    }
+
+    .budget-details {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .chart-container {
+        height: 280px;
+    }
+
+    .transaction {
+        flex-direction: column;
+        text-align: center;
+    }
 }

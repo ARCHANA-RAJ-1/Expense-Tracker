@@ -15,7 +15,19 @@ from bson import ObjectId
 
 app = Flask(__name__)
 
+# TRANSACTIONS PAGE
+@app.route("/transactions")
+def transactions():
 
+    # Fetch all transactions, newest first
+    all_transactions = list(
+        transactions_collection.find().sort("_id", -1)
+    )
+
+    return render_template(
+        "transactions.html",
+        transactions=all_transactions
+    )
 
 
 @app.route("/")

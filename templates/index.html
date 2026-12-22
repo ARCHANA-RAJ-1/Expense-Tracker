@@ -1,252 +1,235 @@
 
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block title %}Dashboard | RupeeFlow{% endblock %}
 
-    <title>Expense Tracker</title>
+{% block page_heading %}
+Dashboard
+{% endblock %}
 
-    <!-- Connect external CSS file -->
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-</head>
+{% block content %}
 
-<body>
+<!-- DASHBOARD SUMMARY -->
+<section class="dashboard">
 
-    <header>
-        <h1>Expense Tracker</h1>
-        <p>Manage your money. Understand your spending.</p>
-    </header>
+    <div class="card income-card">
+        <h3>Total Income</h3>
+        <h2>₹{{ "%.2f"|format(total_income) }}</h2>
+    </div>
 
-    <main>
+    <div class="card expense-card">
+        <h3>Total Expenses</h3>
+        <h2>₹{{ "%.2f"|format(total_expenses) }}</h2>
+    </div>
 
-        <!-- DASHBOARD: Displays total income, expenses and balance -->
-        <section class="dashboard">
+    <div class="card balance-card">
+        <h3>Available Balance</h3>
+        <h2>₹{{ "%.2f"|format(balance) }}</h2>
+    </div>
 
-            <div class="card income-card">
-                <h3>Total Income</h3>
-                <h2>₹{{ total_income }}</h2>
+</section>
+
+
+<!-- ADD TRANSACTION -->
+<section class="welcome">
+
+    <h2>Add Your Transaction</h2>
+
+    <form action="/add-expense" method="POST">
+
+        <input
+            type="text"
+            name="name"
+            placeholder="Transaction name"
+            required
+        >
+
+        <input
+            type="number"
+            name="amount"
+            placeholder="Amount"
+            min="0.01"
+            step="0.01"
+            required
+        >
+
+        <input
+            type="text"
+            name="category"
+            placeholder="Category"
+            required
+        >
+
+        <label>Transaction Type</label>
+
+        <select name="type" required>
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+        </select>
+
+        <button type="submit">Add Transaction</button>
+
+    </form>
+
+</section>
+
+
+<!-- MONTHLY BUDGET -->
+<section class="budget-section">
+
+    <h2>Monthly Budget</h2>
+
+    <form action="/set-budget" method="POST">
+
+        <input
+            type="number"
+            name="budget"
+            placeholder="Enter your monthly budget"
+            min="0.01"
+            step="0.01"
+            required
+        >
+
+        <button type="submit">Set Budget</button>
+
+    </form>
+
+    <div class="budget-details">
+
+        <h3>Monthly Budget: ₹{{ "%.2f"|format(monthly_budget) }}</h3>
+
+        <h3>This Month's Spending: ₹{{ "%.2f"|format(monthly_expenses) }}</h3>
+
+        <h3>Remaining Budget: ₹{{ "%.2f"|format(remaining_budget) }}</h3>
+
+        <h3>Budget Used: {{ "%.1f"|format(budget_percentage) }}%</h3>
+
+        <div class="budget-progress">
+            <div
+                class="budget-progress-bar"
+                style="width: {{ [budget_percentage, 100]|min }}%;">
             </div>
+        </div>
 
-            <div class="card expense-card">
-                <h3>Total Expenses</h3>
-                <h2>₹{{ total_expenses }}</h2>
-            </div>
+        {% if monthly_budget > 0 and monthly_expenses > monthly_budget %}
 
-            <div class="card balance-card">
-                <h3>Available Balance</h3>
-                <h2>₹{{ balance }}</h2>
-            </div>
+            <p class="budget-warning">
+                ⚠️ You have exceeded your monthly budget!
+            </p>
 
-        </section>
+        {% elif monthly_budget > 0 and budget_percentage >= 80 %}
+
+            <p class="budget-alert">
+                ⚠️ You have used more than 80% of your monthly budget!
+            </p>
+
+        {% endif %}
+
+    </div>
+
+</section>
 
 
-        <!-- ADD TRANSACTION FORM: Allows users to add income or expenses -->
-        <section class="welcome">
+<!-- SPENDING ANALYSIS -->
+<section class="analytics">
 
-            <h2>Add Your Transaction</h2>
+    <h2>Spending Analysis</h2>
 
-            <form action="/add-expense" method="POST">
+    <div class="chart-container">
+        <canvas id="expenseChart"></canvas>
+    </div>
 
-                <!-- Transaction name -->
-                <input type="text"
-                       name="name"
-                       placeholder="Transaction name"
-                       required>
+</section>
 
-                <!-- Transaction amount -->
-                <input type="number"
-                       name="amount"
-                       placeholder="Amount"
-                       min="0.01"
-                       step="0.01"
-                       required>
 
-                <!-- Transaction category -->
-                <input type="text"
-                       name="category"
-                       placeholder="Category"
-                       required>
+<!-- TRANSACTION HISTORY -->
+<section class="transactions">
 
-                <!-- Select whether the transaction is income or expense -->
-                <label>Transaction Type</label>
+    <h2>Your Transactions</h2>
 
-                <select name="type" required>
-                    <option value="expense">Expense</option>
-                    <option value="income">Income</option>
-                </select>
+    {% for transaction in transactions %}
 
-                <button type="submit">Add Transaction</button>
+        <div class="transaction">
 
-            </form>
+            <span>{{ transaction.name }}</span>
 
-        </section>
+            <span>
+                ₹{{ "%.2f"|format(transaction.amount) }}
+            </span>
 
-        <!-- MONTHLY BUDGET -->
-        <section class="budget-section">
+            <span>{{ transaction.category }}</span>
 
-            <h2>Monthly Budget</h2>
-
-            <form action="/set-budget" method="POST">
-
-            <input
-                type="number"
-                name="budget"
-                placeholder="Enter your monthly budget"
-                min="0.01"
-                step="0.01"
-                required
-            >
-
-            <button type="submit">Set Budget</button>
-
-        </form>
-
-        <div class="budget-details">
-
-            <h3>Monthly Budget: ₹{{ monthly_budget }}</h3>
-
-            <h3>This Month's Spending: ₹{{ monthly_expenses }}</h3>
-
-            <h3>Remaining Budget: ₹{{ remaining_budget }}</h3>
-
-            <!-- BUDGET USAGE -->
-            <h3>Budget Used: {{ "%.1f"|format(budget_percentage) }}%</h3>
-
-            <div class="budget-progress">
-                <div class="budget-progress-bar"
-                    style="width: {{ [budget_percentage, 100]|min }}%;">
-                </div>
-            </div>
-            <!-- BUDGET WARNING -->
-            {% if monthly_budget > 0 and monthly_expenses > monthly_budget %}
-
-                <p class="budget-warning">
-                    ⚠️ You have exceeded your monthly budget!
-                </p>
-
-            {% elif monthly_budget > 0 and budget_percentage >= 80 %}
-
-                <p class="budget-alert">
-                    ⚠️ You have used more than 80% of your monthly budget!
-                </p>
-
-            {% endif %}
+            <span>{{ transaction.type }}</span>
 
         </div>
 
-        </section>
-        <!-- SPENDING ANALYSIS: Displays category-wise expenses using a doughnut chart -->
-        <section class="analytics">
+        <form
+            action="{{ url_for('delete_expense', transaction_id=transaction._id) }}"
+            method="POST">
 
-            <h2>Spending Analysis</h2>
+            <button type="submit">Delete</button>
 
-            <div class="chart-container">
-                <canvas id="expenseChart"></canvas>
-            </div>
+        </form>
 
-        </section>
+        <a href="{{ url_for('edit_expense', transaction_id=transaction._id) }}">
+            Edit
+        </a>
 
+    {% else %}
 
-        <!-- TRANSACTION HISTORY: Displays all transactions stored in MongoDB -->
-        <section class="transactions">
+        <p>No transactions added yet.</p>
 
-            <h2>Your Transactions</h2>
+    {% endfor %}
 
-            <!-- Jinja2 loop: Iterates through every transaction -->
-            {% for transaction in transactions %}
+</section>
 
-                <div class="transaction">
-
-                    <span>{{ transaction.name }}</span>
-
-                    <span>
-                        ₹{{ "%.2f"|format(transaction.amount) }}
-                    </span>
-
-                    <span>{{ transaction.category }}</span>
-
-                    <span>{{ transaction.type }}</span>
-
-                </div>
-
-                <!-- DELETE TRANSACTION: Sends a POST request to delete the selected transaction -->
-                <form action="{{ url_for('delete_expense', transaction_id=transaction._id) }}"
-                      method="POST">
-
-                    <button type="submit">Delete</button>
-
-                </form>
-<!-- Why are we using POST instead of GET?
-
-Because deleting data changes the database. GET requests should retrieve information, not perform destructive actions.    -->
-                <!-- EDIT TRANSACTION: Opens the edit page for the selected transaction -->
-                <a href="{{ url_for('edit_expense', transaction_id=transaction._id) }}">
-                    Edit
-                </a>
-<!-- Now each transaction will have an Edit option. -->
-            <!-- Jinja2 else: Displays this message when no transactions exist -->
-            {% else %}
-
-                <p>No transactions added yet.</p>
-
-            {% endfor %}
-
-        </section>
-
-    </main>
+{% endblock %}
 
 
-    <!-- CHART.JS: External JavaScript library used to create charts -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- CHART.JS -->
+{% block extra_js %}
 
-    <script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-        // Receive category names and expense totals from Flask
-        const labels = {{ category_labels | tojson }};
-        const values = {{ category_values | tojson }};
+<script>
 
-        // Select the canvas element where the chart will appear
-        const ctx = document.getElementById('expenseChart');
+    const labels = {{ category_labels | tojson }};
+    const values = {{ category_values | tojson }};
 
-        // Create a doughnut chart for category-wise expenses
-        new Chart(ctx, {
+    const ctx = document.getElementById('expenseChart');
 
-            type: 'doughnut',
+    new Chart(ctx, {
 
-            data: {
-                labels: labels,
+        type: 'doughnut',
 
-                datasets: [{
-                    label: 'Expenses',
-                    data: values
-                }]
-            },
+        data: {
+            labels: labels,
 
-            options: {
-                responsive: true,
+            datasets: [{
+                label: 'Expenses',
+                data: values
+            }]
+        },
 
-                plugins: {
+        options: {
+            responsive: true,
 
-                    // Display category names below the chart
-                    legend: {
-                        position: 'bottom'
-                    },
+            plugins: {
 
-                    // Display chart heading
-                    title: {
-                        display: true,
-                        text: 'Category-wise Expenses'
-                    }
+                legend: {
+                    position: 'bottom'
+                },
 
+                title: {
+                    display: true,
+                    text: 'Category-wise Expenses'
                 }
+
             }
+        }
 
-        });
+    });
 
-    </script>
+</script>
 
-</body>
-</html>
+{% endblock %}

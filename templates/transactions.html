@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}Transactions | RupeeFlow{% endblock %}
+
+{% block page_heading %}
+Transactions
+{% endblock %}
+
+{% block content %}
+
+<section class="transactions-page">
+
+    <div class="page-intro">
+        <div>
+            <h2>All Transactions</h2>
+            <p>Track and manage your income and expenses.</p>
+        </div>
+    </div>
+
+    <div class="transaction-table-card">
+
+        <div class="table-heading">
+            <h3>Transaction History</h3>
+            <span>All Records</span>
+        </div>
+        <div class="transaction-filters">
+
+            <input
+                type="text"
+                id="transactionSearch"
+                placeholder="Search transactions..."
+            >
+
+            <select id="typeFilter">
+                <option value="all">All Types</option>
+                <option value="income">Income</option>
+                <option value="expense">Expense</option>
+            </select>
+
+        </div>
+        <div class="table-wrapper">
+            <table class="transaction-table">
+
+                <thead>
+                    <tr>
+                        <th>Transaction</th>
+                        <th>Category</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for transaction in transactions %}
+                    <tr>
+                        <td>{{ transaction.name }}</td>
+                        <td>{{ transaction.category }}</td>
+                        <td>
+                            <span class="type-badge {{ transaction.type }}">
+                                {{ transaction.type|capitalize }}
+                            </span>
+                        </td>
+                        <td>₹{{ "%.2f"|format(transaction.amount) }}</td>
+                        <td>
+                            <a href="{{ url_for('edit_expense', transaction_id=transaction._id) }}">Edit</a>
+
+                            <form action="{{ url_for('delete_expense', transaction_id=transaction._id) }}"
+                                  method="POST">
+                                <button type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5">No transactions found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
+{% block extra_js %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("transactionSearch");
+    const typeFilter = document.getElementById("typeFilter");
+
+    const rows = document.querySelectorAll(
+        ".transaction-table tbody tr"
+    );
+
+    function filterTransactions() {
+
+        const searchValue = searchInput.value.toLowerCase().trim();
+        const selectedType = typeFilter.value;
+
+        rows.forEach(row => {
+
+            const rowType = row.querySelector(".type-badge");
+
+            // Ignore the "No transactions found" row
+            if (!rowType) return;
+
+            const rowText = row.textContent.toLowerCase();
+            const transactionType = rowType.classList.contains("income")
+                ? "income"
+                : "expense";
+
+            const matchesSearch = rowText.includes(searchValue);
+
+            const matchesType =
+                selectedType === "all" ||
+                transactionType === selectedType;
+
+            row.style.display =
+                matchesSearch && matchesType ? "" : "none";
+
+        });
+    }
+
+    searchInput.addEventListener("input", filterTransactions);
+    typeFilter.addEventListener("change", filterTransactions);
+
+});
+</script>
+
+{% endblock %}

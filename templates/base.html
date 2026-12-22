@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}RupeeFlow{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">₹</div>
+
+                <div class="brand-text">
+                    <h2>Rupee<span>Flow</span></h2>
+                    <p>Your Money. Your Momentum.</p>
+                </div>
+            </div>
+
+            <div class="sidebar-menu">
+
+                <p class="menu-heading">MAIN MENU</p>
+
+                <a href="/" class="nav-link active">
+                    <span>◈</span> Dashboard
+                </a>
+
+                <a href="/transactions" class="nav-link">
+                    <span>⇄</span> Transactions
+                </a>
+
+                <a href="/budgets" class="nav-link">
+                    <span>▤</span> Budgets
+                </a>
+
+                <a href="/analytics" class="nav-link">
+                    <span>▥</span> Analytics
+                </a>
+
+                <p class="menu-heading">PREFERENCES</p>
+
+                <a href="/settings" class="nav-link">
+                    <span>⚙</span> Settings
+                </a>
+
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="footer-icon">₹</div>
+                <div>
+                    <h4>RupeeFlow</h4>
+                    <p>Manage money smarter.</p>
+                </div>
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOPBAR -->
+            <header class="topbar">
+
+                <div class="page-heading">
+                    <h2>{% block page_heading %}Dashboard{% endblock %}</h2>
+                    <p>Welcome back! Here's your financial overview.</p>
+                </div>
+
+                <div class="topbar-right">
+
+                    <div class="date-display">
+                        <span>📅</span>
+                        <span id="current-date"></span>
+                    </div>
+
+                    <div class="profile">
+                        <div class="profile-avatar">U</div>
+
+                        <div class="profile-info">
+                            <h4>User</h4>
+                            <p>Personal Account</p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <!-- PAGE CONTENT -->
+            <section class="page-content">
+
+                {% block content %}
+                {% endblock %}
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script>
+        const dateElement = document.getElementById("current-date");
+
+        dateElement.textContent = new Date().toLocaleDateString(
+            "en-IN",
+            {
+                day: "2-digit",
+                month: "short",
+                year: "numeric"
+            }
+        );
+    </script>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

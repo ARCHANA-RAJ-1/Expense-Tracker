@@ -7,61 +7,141 @@
 # Run application
 #app.run(): Starts the development server.
 
-
+import os
 from datetime import datetime
-from flask import Flask, render_template, request, redirect, url_for
-from config import transactions_collection, budgets_collection
+
+from flask import (
+    Flask,
+    render_template,
+    request,
+    redirect,
+    url_for,
+    abort
+)
+
+from flask_login import (
+    LoginManager,
+    login_required,
+    current_user
+)
+
+from dotenv import load_dotenv
 from bson import ObjectId
+from bson.errors import InvalidId
+
+from config import (
+    transactions_collection,
+    budgets_collection
+)
+
+from models.user import User
+from routes.auth import auth
+
+
+# ==========================================
+# APPLICATION CONFIGURATION
+# ==========================================
+
+load_dotenv()
 
 app = Flask(__name__)
 
+app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
+
+if not app.config["SECRET_KEY"]:
+    raise RuntimeError("SECRET_KEY is missing from .env")
+
+
+# ==========================================
+# FLASK LOGIN CONFIGURATION
+# ==========================================
+
+login_manager = LoginManager()
+
+login_manager.init_app(app)
+
+login_manager.login_view = "auth.login"
+
+login_manager.login_message = "Please log in to continue."
+
+app.register_blueprint(auth)
+
+
+@login_manager.user_loader
+def load_user(user_id):
+    return User.get(user_id)
+
+
+# ==========================================
+# HELPER FUNCTION
+# ==========================================
+
+def get_user_filter():
+    """Return the current user's database filter."""
+    return {"user_id": current_user.id}
+
+
+# ==========================================
 # TRANSACTIONS PAGE
+# ==========================================
+
 @app.route("/transactions")
+@login_required
 def transactions():
 
-    # Fetch all transactions, newest first
     all_transactions = list(
-        transactions_collection.find().sort("_id", -1)
+        transactions_collection.find(
+            get_user_filter()
+        ).sort("_id", -1)
     )
 
     return render_template(
         "transactions.html",
         transactions=all_transactions
     )
+
+
+# ==========================================
 # BUDGETS PAGE
+# ==========================================
+
 @app.route("/budgets")
+@login_required
 def budgets():
 
     current_month = datetime.now().strftime("%Y-%m")
 
-    # Fetch current month's budget
     budget_data = budgets_collection.find_one({
+        **get_user_filter(),
         "month": current_month
     })
 
-    monthly_budget = budget_data["amount"] if budget_data else 0
+    monthly_budget = (
+        budget_data["amount"] if budget_data else 0
+    )
 
-    # Calculate current month's expenses
-    all_transactions = list(transactions_collection.find())
+    all_transactions = list(
+        transactions_collection.find(
+            get_user_filter()
+        )
+    )
 
     monthly_expenses = 0
 
     for transaction in all_transactions:
 
         if (
-            transaction["type"] == "expense"
+            transaction.get("type") == "expense"
             and transaction.get("date", "").startswith(current_month)
         ):
             monthly_expenses += transaction["amount"]
 
-    # Calculate remaining budget
     remaining_budget = monthly_budget - monthly_expenses
 
-    # Calculate budget percentage
-    if monthly_budget > 0:
-        budget_percentage = (monthly_expenses / monthly_budget) * 100
-    else:
-        budget_percentage = 0
+    budget_percentage = (
+        (monthly_expenses / monthly_budget) * 100
+        if monthly_budget > 0 else 0
+    )
 
     return render_template(
         "budgets.html",
@@ -71,12 +151,20 @@ def budgets():
         budget_percentage=budget_percentage
     )
 
+
+# ==========================================
 # ANALYTICS PAGE
+# ==========================================
+
 @app.route("/analytics")
+@login_required
 def analytics():
 
-    # Fetch all transactions
-    transactions = list(transactions_collection.find())
+    transactions = list(
+        transactions_collection.find(
+            get_user_filter()
+        )
+    )
 
     total_income = 0
     total_expenses = 0
@@ -84,19 +172,20 @@ def analytics():
 
     for transaction in transactions:
 
-        if transaction["type"] == "income":
+        if transaction.get("type") == "income":
+
             total_income += transaction["amount"]
 
-        elif transaction["type"] == "expense":
+        elif transaction.get("type") == "expense":
 
             total_expenses += transaction["amount"]
 
-            category = transaction["category"]
+            category = transaction.get("category", "Other")
 
-            if category in category_totals:
-                category_totals[category] += transaction["amount"]
-            else:
-                category_totals[category] = transaction["amount"]
+            category_totals[category] = (
+                category_totals.get(category, 0)
+                + transaction["amount"]
+            )
 
     balance = total_income - total_expenses
 
@@ -109,78 +198,92 @@ def analytics():
         category_values=list(category_totals.values())
     )
 
+
+# ==========================================
 # SETTINGS PAGE
+# ==========================================
+
 @app.route("/settings")
+@login_required
 def settings():
 
     return render_template("settings.html")
 
+
+# ==========================================
+# DASHBOARD
+# ==========================================
+
 @app.route("/")
+@login_required
 def home():
 
-    # FETCH ALL TRANSACTIONS
-    transactions = list(transactions_collection.find())
+    transactions = list(
+        transactions_collection.find(
+            get_user_filter()
+        ).sort("_id", -1)
+    )
 
-    # CALCULATE TOTAL INCOME AND EXPENSES
     total_income = 0
     total_expenses = 0
 
     for transaction in transactions:
 
-        if transaction["type"] == "income":
+        if transaction.get("type") == "income":
             total_income += transaction["amount"]
 
-        elif transaction["type"] == "expense":
+        elif transaction.get("type") == "expense":
             total_expenses += transaction["amount"]
 
     balance = total_income - total_expenses
 
-    # CALCULATE CATEGORY-WISE EXPENSES
+    # CATEGORY-WISE EXPENSES
+
     category_totals = {}
 
     for transaction in transactions:
 
-        if transaction["type"] == "expense":
+        if transaction.get("type") == "expense":
 
-            category = transaction["category"]
+            category = transaction.get("category", "Other")
             amount = transaction["amount"]
 
-            if category in category_totals:
-                category_totals[category] += amount
-            else:
-                category_totals[category] = amount
+            category_totals[category] = (
+                category_totals.get(category, 0) + amount
+            )
 
-    # GET CURRENT MONTH
+    # CURRENT MONTH
+
     current_month = datetime.now().strftime("%Y-%m")
 
-    # CALCULATE CURRENT MONTH'S EXPENSES
     monthly_expenses = 0
 
     for transaction in transactions:
 
         if (
-            transaction["type"] == "expense"
+            transaction.get("type") == "expense"
             and transaction.get("date", "").startswith(current_month)
         ):
             monthly_expenses += transaction["amount"]
 
-    # FETCH MONTHLY BUDGET
+    # MONTHLY BUDGET
+
     budget_data = budgets_collection.find_one({
+        **get_user_filter(),
         "month": current_month
     })
 
-    monthly_budget = budget_data["amount"] if budget_data else 0
+    monthly_budget = (
+        budget_data["amount"] if budget_data else 0
+    )
 
-    # CALCULATE REMAINING BUDGET
     remaining_budget = monthly_budget - monthly_expenses
 
-    # CALCULATE BUDGET PERCENTAGE
-    if monthly_budget > 0:
-        budget_percentage = (monthly_expenses / monthly_budget) * 100
-    else:
-        budget_percentage = 0
+    budget_percentage = (
+        (monthly_expenses / monthly_budget) * 100
+        if monthly_budget > 0 else 0
+    )
 
-    # SEND DATA TO HTML
     return render_template(
         "index.html",
         transactions=transactions,
@@ -196,22 +299,28 @@ def home():
     )
 
 
-# ADD EXPENSE
+# ==========================================
+# ADD TRANSACTION
+# ==========================================
+
 @app.route("/add-expense", methods=["POST"])
+@login_required
 def add_expense():
 
-    name = request.form.get("name")
+    name = request.form.get("name", "").strip()
     amount = request.form.get("amount")
-    category = request.form.get("category")
+    category = request.form.get("category", "").strip()
     transaction_type = request.form.get("type")
+
     try:
+
         amount = float(amount)
 
         if (
-            not name or
-            not category or
-            amount <= 0 or
-            transaction_type not in ["income", "expense"]
+            not name
+            or not category
+            or amount <= 0
+            or transaction_type not in ["income", "expense"]
         ):
             return "Invalid transaction details", 400
 
@@ -219,24 +328,31 @@ def add_expense():
         return "Invalid amount", 400
 
     transaction = {
-        "name": name.strip(),
+        "user_id": current_user.id,
+        "name": name,
         "amount": amount,
-        "category": category.strip(),
+        "category": category,
         "type": transaction_type,
         "date": datetime.now().strftime("%Y-%m-%d")
     }
-# - "type": transaction_type — saves whichever type the user selects.
+
     transactions_collection.insert_one(transaction)
 
     return redirect(url_for("home"))
 
-#MONTHLY BUDGET
+
+# ==========================================
+# SET MONTHLY BUDGET
+# ==========================================
+
 @app.route("/set-budget", methods=["POST"])
+@login_required
 def set_budget():
 
     amount = request.form.get("budget")
 
     try:
+
         amount = float(amount)
 
         if amount <= 0:
@@ -248,45 +364,74 @@ def set_budget():
     current_month = datetime.now().strftime("%Y-%m")
 
     budgets_collection.update_one(
-        {"month": current_month},
-        {"$set": {"amount": amount}},
+        {
+            **get_user_filter(),
+            "month": current_month
+        },
+        {
+            "$set": {
+                "amount": amount
+            }
+        },
         upsert=True
     )
 
     return redirect(url_for("home"))
-# DELETE EXPENSE
+
+
+# ==========================================
+# DELETE TRANSACTION
+# ==========================================
+
 @app.route("/delete-expense/<transaction_id>", methods=["POST"])
+@login_required
 def delete_expense(transaction_id):
 
     try:
-        transactions_collection.delete_one({
-            "_id": ObjectId(transaction_id)
+
+        result = transactions_collection.delete_one({
+            "_id": ObjectId(transaction_id),
+            **get_user_filter()
         })
 
-    except Exception:
-        return "Invalid transaction ID", 400
+        if result.deleted_count == 0:
+            abort(404)
+
+    except InvalidId:
+        abort(404)
 
     return redirect(url_for("home"))
 
-#EDIT EXPENSE
+
+# ==========================================
+# EDIT TRANSACTION
+# ==========================================
 
 @app.route("/edit-expense/<transaction_id>", methods=["GET", "POST"])
+@login_required
 def edit_expense(transaction_id):
 
-    transaction = transactions_collection.find_one({
-        "_id": ObjectId(transaction_id)
-    })
+    try:
+
+        transaction = transactions_collection.find_one({
+            "_id": ObjectId(transaction_id),
+            **get_user_filter()
+        })
+
+    except InvalidId:
+        abort(404)
 
     if transaction is None:
-        return "Transaction not found", 404
+        abort(404)
 
     if request.method == "POST":
 
         name = request.form.get("name", "").strip()
-        amount = request.form.get("amount", "")
+        amount = request.form.get("amount")
         category = request.form.get("category", "").strip()
 
         try:
+
             amount = float(amount)
 
             if not name or not category or amount <= 0:
@@ -296,17 +441,30 @@ def edit_expense(transaction_id):
             return "Invalid amount", 400
 
         transactions_collection.update_one(
-            {"_id": ObjectId(transaction_id)},
-            {"$set": {
-                "name": name,
-                "amount": amount,
-                "category": category
-            }}
+            {
+                "_id": ObjectId(transaction_id),
+                **get_user_filter()
+            },
+            {
+                "$set": {
+                    "name": name,
+                    "amount": amount,
+                    "category": category
+                }
+            }
         )
 
         return redirect(url_for("home"))
 
-    return render_template("edit.html", transaction=transaction)
+    return render_template(
+        "edit.html",
+        transaction=transaction
+    )
+
+
+# ==========================================
+# RUN APPLICATION
+# ==========================================
 
 if __name__ == "__main__":
     app.run(debug=True)

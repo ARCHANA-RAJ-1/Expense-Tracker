@@ -358,6 +358,7 @@ def home():
 # ADD TRANSACTION
 # ==========================================
 
+
 @app.route("/add-expense", methods=["POST"])
 @login_required
 def add_expense():
@@ -366,6 +367,20 @@ def add_expense():
     amount = request.form.get("amount")
     category = request.form.get("category", "").strip()
     transaction_type = request.form.get("type")
+
+    # Get transaction currency.
+    # If no currency is submitted, use the user's default currency.
+    currency = request.form.get(
+        "currency",
+        current_user.currency
+    ).upper()
+
+    # Supported currencies
+    supported_currencies = [
+        "USD", "INR", "EUR", "GBP", "JPY",
+        "AUD", "CAD", "SGD", "AED", "CHF",
+        "CNY", "NZD", "KRW", "BRL", "ZAR"
+    ]
 
     try:
 
@@ -376,6 +391,7 @@ def add_expense():
             or not category
             or amount <= 0
             or transaction_type not in ["income", "expense"]
+            or currency not in supported_currencies
         ):
             return "Invalid transaction details", 400
 
@@ -386,6 +402,7 @@ def add_expense():
         "user_id": current_user.id,
         "name": name,
         "amount": amount,
+        "currency": currency,
         "category": category,
         "type": transaction_type,
         "date": datetime.now().strftime("%Y-%m-%d")
@@ -394,45 +411,6 @@ def add_expense():
     transactions_collection.insert_one(transaction)
 
     return redirect(url_for("home"))
-
-
-# ==========================================
-# SET MONTHLY BUDGET
-# ==========================================
-
-@app.route("/set-budget", methods=["POST"])
-@login_required
-def set_budget():
-
-    amount = request.form.get("budget")
-
-    try:
-
-        amount = float(amount)
-
-        if amount <= 0:
-            return "Budget must be greater than zero", 400
-
-    except (ValueError, TypeError):
-        return "Invalid budget amount", 400
-
-    current_month = datetime.now().strftime("%Y-%m")
-
-    budgets_collection.update_one(
-        {
-            **get_user_filter(),
-            "month": current_month
-        },
-        {
-            "$set": {
-                "amount": amount
-            }
-        },
-        upsert=True
-    )
-
-    return redirect(url_for("home"))
-
 
 # ==========================================
 # DELETE TRANSACTION

@@ -6,8 +6,8 @@
 # Home page route
 # Run application
 #app.run(): Starts the development server.
-
 import os
+import requests
 from datetime import datetime
 
 from flask import (
@@ -82,7 +82,44 @@ def get_user_filter():
     """Return the current user's database filter."""
     return {"user_id": current_user.id}
 
+def get_exchange_rate(from_currency, to_currency):
 
+    if from_currency == to_currency:
+        return 1.0
+
+    url = "https://api.frankfurter.dev/v1/latest"
+
+    response = requests.get(
+        url,
+        params={
+            "base": from_currency,
+            "symbols": to_currency
+        },
+        timeout=10
+    )
+
+    response.raise_for_status()
+
+    data = response.json()
+
+    return float(data["rates"][to_currency])
+
+def convert_amount(amount, from_currency, to_currency, rates_cache):
+
+    if from_currency == to_currency:
+        return float(amount)
+
+    currency_pair = (from_currency, to_currency)
+
+    if currency_pair not in rates_cache:
+        rates_cache[currency_pair] = get_exchange_rate(
+            from_currency,
+            to_currency
+        )
+
+    rate = rates_cache[currency_pair]
+
+    return float(amount) * rate
 # ==========================================
 # TRANSACTIONS PAGE
 # ==========================================
@@ -269,9 +306,16 @@ def settings():
 # DASHBOARD
 # ==========================================
 
+
 @app.route("/")
 @login_required
 def home():
+
+    # User's preferred display currency
+    target_currency = current_user.currency
+
+    # Cache exchange rates for this dashboard request
+    rates_cache = {}
 
     transactions = list(
         transactions_collection.find(
@@ -281,62 +325,97 @@ def home():
 
     total_income = 0
     total_expenses = 0
+    category_totals = {}
 
-    for transaction in transactions:
+    current_month = datetime.now().strftime("%Y-%m")
+    monthly_expenses = 0
 
-        if transaction.get("type") == "income":
-            total_income += transaction["amount"]
+    # Convert transactions into the user's preferred currency
+    try:
+        for transaction in transactions:
 
-        elif transaction.get("type") == "expense":
-            total_expenses += transaction["amount"]
+            original_currency = transaction.get("currency", "INR")
+
+            converted_amount = convert_amount(
+                transaction["amount"],
+                original_currency,
+                target_currency,
+                rates_cache
+            )
+
+            # Display-only value; original database amount is unchanged
+            transaction["display_amount"] = converted_amount
+
+            if transaction.get("type") == "income":
+                total_income += converted_amount
+
+            elif transaction.get("type") == "expense":
+
+                total_expenses += converted_amount
+
+                category = transaction.get("category", "Other")
+
+                category_totals[category] = (
+                    category_totals.get(category, 0)
+                    + converted_amount
+                )
+
+                if transaction.get("date", "").startswith(current_month):
+                    monthly_expenses += converted_amount
+
+    except (requests.RequestException, KeyError, ValueError):
+        return "Currency conversion is temporarily unavailable. Please try again.", 503
 
     balance = total_income - total_expenses
 
-    # CATEGORY-WISE EXPENSES
-
-    category_totals = {}
-
-    for transaction in transactions:
-
-        if transaction.get("type") == "expense":
-
-            category = transaction.get("category", "Other")
-            amount = transaction["amount"]
-
-            category_totals[category] = (
-                category_totals.get(category, 0) + amount
-            )
-
-    # CURRENT MONTH
-
-    current_month = datetime.now().strftime("%Y-%m")
-
-    monthly_expenses = 0
-
-    for transaction in transactions:
-
-        if (
-            transaction.get("type") == "expense"
-            and transaction.get("date", "").startswith(current_month)
-        ):
-            monthly_expenses += transaction["amount"]
-
-    # MONTHLY BUDGET
-
+    # Monthly budget
     budget_data = budgets_collection.find_one({
         **get_user_filter(),
         "month": current_month
     })
 
-    monthly_budget = (
-        budget_data["amount"] if budget_data else 0
-    )
+    monthly_budget = 0
+
+    if budget_data:
+        budget_currency = budget_data.get("currency", "INR")
+
+        try:
+            monthly_budget = convert_amount(
+                budget_data["amount"],
+                budget_currency,
+                target_currency,
+                rates_cache
+            )
+        except (requests.RequestException, KeyError, ValueError):
+            return "Currency conversion is temporarily unavailable. Please try again.", 503
 
     remaining_budget = monthly_budget - monthly_expenses
 
     budget_percentage = (
         (monthly_expenses / monthly_budget) * 100
         if monthly_budget > 0 else 0
+    )
+
+    currency_symbols = {
+        "USD": "$",
+        "INR": "₹",
+        "EUR": "€",
+        "GBP": "£",
+        "JPY": "¥",
+        "AUD": "A$",
+        "CAD": "C$",
+        "SGD": "S$",
+        "AED": "د.إ",
+        "CHF": "CHF",
+        "CNY": "¥",
+        "NZD": "NZ$",
+        "KRW": "₩",
+        "BRL": "R$",
+        "ZAR": "R"
+    }
+
+    currency_symbol = currency_symbols.get(
+        target_currency, target_currency + " "
     )
 
     return render_template(
@@ -350,9 +429,10 @@ def home():
         monthly_budget=monthly_budget,
         monthly_expenses=monthly_expenses,
         budget_percentage=budget_percentage,
-        remaining_budget=remaining_budget
+        remaining_budget=remaining_budget,
+        currency_code=target_currency,
+        currency_symbol=currency_symbol
     )
-
 
 # ==========================================
 # ADD TRANSACTION

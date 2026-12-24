@@ -14,17 +14,17 @@ Dashboard
 
     <div class="card income-card">
         <h3>Total Income</h3>
-        <h2>₹{{ "%.2f"|format(total_income) }}</h2>
+        <h2>{{ currency_symbol }}{{ "%.2f"|format(total_income) }}</h2>
     </div>
 
     <div class="card expense-card">
         <h3>Total Expenses</h3>
-        <h2>₹{{ "%.2f"|format(total_expenses) }}</h2>
+        <h2>{{ currency_symbol }}{{ "%.2f"|format(total_expenses) }}</h2>
     </div>
 
     <div class="card balance-card">
         <h3>Available Balance</h3>
-        <h2>₹{{ "%.2f"|format(balance) }}</h2>
+        <h2>{{ currency_symbol }}{{ "%.2f"|format(balance) }}</h2>
     </div>
 
 </section>
@@ -96,11 +96,11 @@ Dashboard
 
     <div class="budget-details">
 
-        <h3>Monthly Budget: ₹{{ "%.2f"|format(monthly_budget) }}</h3>
+        <h3>Monthly Budget: {{ currency_symbol }}{{ "%.2f"|format(monthly_budget) }}</h3>
 
-        <h3>This Month's Spending: ₹{{ "%.2f"|format(monthly_expenses) }}</h3>
+        <h3>This Month's Spending: {{ currency_symbol }}{{ "%.2f"|format(monthly_expenses) }}</h3>
 
-        <h3>Remaining Budget: ₹{{ "%.2f"|format(remaining_budget) }}</h3>
+        <h3>Remaining Budget: {{ currency_symbol }}{{ "%.2f"|format(remaining_budget) }}</h3>
 
         <h3>Budget Used: {{ "%.1f"|format(budget_percentage) }}%</h3>
 
@@ -154,7 +154,7 @@ Dashboard
             <span>{{ transaction.name }}</span>
 
             <span>
-                ₹{{ "%.2f"|format(transaction.amount) }}
+                {{ currency_symbol }}{{ "%.2f"|format(transaction.display_amount) }}
             </span>
 
             <span>{{ transaction.category }}</span>

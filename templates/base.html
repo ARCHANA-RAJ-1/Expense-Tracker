@@ -84,7 +84,7 @@
 
                 <div class="page-heading">
                     <h2>{% block page_heading %}Dashboard{% endblock %}</h2>
-                    <p>Welcome back! Here's your financial overview.</p>
+                    <p>Welcome back, {{ current_user.name }}! Here's your financial overview.</p>
                 </div>
 
                 <div class="topbar-right">
@@ -94,14 +94,45 @@
                         <span id="current-date"></span>
                     </div>
 
-                    <div class="profile">
-                        <div class="profile-avatar">U</div>
+                    
+                    
+                    <details class="profile-dropdown">
+                        <summary class="profile">
+                            <div class="profile-avatar">
+                                {{ current_user.name[0]|upper }}
+                            </div>
 
-                        <div class="profile-info">
-                            <h4>User</h4>
-                            <p>Personal Account</p>
+                            <div class="profile-info">
+                                <h4>{{ current_user.name }}</h4>
+                                <p>{{ current_user.email }}</p>
+                            </div>
+
+                            <span class="dropdown-arrow">⌄</span>
+                        </summary>
+
+                        <div class="profile-menu">
+                            <div class="profile-menu-header">
+                                <strong>{{ current_user.name }}</strong>
+                                <p>{{ current_user.email }}</p>
+                            </div>
+
+                            <a href="{{ url_for('settings') }}">
+                                ⚙ Account Settings
+                            </a>
+
+                            <a href="{{ url_for('settings') }}">
+                                ◎ Currency Preferences
+                            </a>
+
+                            <div class="profile-menu-divider"></div>
+
+                            <form method="POST" action="{{ url_for('auth.logout') }}">
+                                <button type="submit" class="logout-button">
+                                    ↪ Logout
+                                </button>
+                            </form>
                         </div>
-                    </div>
+                    </details>
 
                 </div>
 

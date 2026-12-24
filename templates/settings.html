@@ -11,29 +11,43 @@
 
     <div class="page-intro">
         <h2>Account Settings</h2>
-        <p>Manage your application preferences.</p>
+        <p>Manage your profile and financial preferences.</p>
     </div>
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
 
     <!-- PROFILE SETTINGS -->
     <div class="settings-card">
 
         <div class="settings-heading">
             <h3>Profile Information</h3>
-            <p>Your personal account details.</p>
+            <p>Your registered account details.</p>
         </div>
 
         <div class="profile-preview">
-            <div class="settings-avatar">U</div>
+            <div class="settings-avatar">
+                {{ current_user.name[0]|upper }}
+            </div>
 
             <div>
-                <h4>RupeeFlow User</h4>
-                <p>Personal Account</p>
+                <h4>{{ current_user.name }}</h4>
+                <p>{{ current_user.email }}</p>
             </div>
         </div>
 
         <div class="settings-field">
             <label>Display Name</label>
-            <input type="text" value="RupeeFlow User" disabled>
+            <input type="text" value="{{ current_user.name }}" disabled>
+        </div>
+
+        <div class="settings-field">
+            <label>Email Address</label>
+            <input type="email" value="{{ current_user.email }}" disabled>
         </div>
 
         <div class="settings-field">
@@ -42,25 +56,55 @@
         </div>
 
         <p class="settings-note">
-            Profile editing will be available after account authentication is implemented.
+            Profile editing will be available in a future update.
         </p>
 
     </div>
 
+    <!-- CURRENCY SETTINGS -->
+    <div class="settings-card">
+
+        <div class="settings-heading">
+            <h3>Currency Preferences</h3>
+            <p>Choose the default currency for your RupeeFlow account.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('settings') }}">
+
+            <div class="settings-field">
+                <label for="currency">Default Currency</label>
+
+                <select name="currency" id="currency" required>
+
+                    {% for code, currency_name in currencies %}
+                        <option value="{{ code }}"
+                            {% if current_user.currency == code %}selected{% endif %}>
+                            {{ currency_name }} — {{ code }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <button type="submit" class="settings-save-btn">
+                Save Preferences
+            </button>
+
+        </form>
+
+        <p class="settings-note">
+            Your selected currency will become your account's preferred
+            base currency. Currency conversion will be added separately.
+        </p>
+
+    </div>
 
     <!-- APPLICATION PREFERENCES -->
     <div class="settings-card">
 
         <div class="settings-heading">
             <h3>Application Preferences</h3>
-            <p>Basic information about your RupeeFlow setup.</p>
-        </div>
-
-        <div class="settings-field">
-            <label>Currency</label>
-            <select disabled>
-                <option selected>Indian Rupee (₹ INR)</option>
-            </select>
+            <p>Application information.</p>
         </div>
 
         <div class="settings-field">
@@ -69,14 +113,11 @@
         </div>
 
         <div class="settings-field">
-            <label>Theme</label>
-            <select disabled>
-                <option selected>Light Theme</option>
-            </select>
+            <label>Version</label>
+            <input type="text" value="1.0" disabled>
         </div>
 
     </div>
-
 
     <!-- ABOUT -->
     <div class="settings-card about-card">

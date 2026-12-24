@@ -16,7 +16,8 @@ from flask import (
     request,
     redirect,
     url_for,
-    abort
+    abort,
+    flash
 )
 
 from flask_login import (
@@ -31,7 +32,8 @@ from bson.errors import InvalidId
 
 from config import (
     transactions_collection,
-    budgets_collection
+    budgets_collection,
+    users_collection
 )
 
 from models.user import User
@@ -203,11 +205,64 @@ def analytics():
 # SETTINGS PAGE
 # ==========================================
 
-@app.route("/settings")
+# @app.route("/settings")
+# @login_required
+# def settings():
+
+#     return render_template("settings.html")
+
+
+# ==========================================
+# SETTINGS PAGE
+# ==========================================
+
+SUPPORTED_CURRENCIES = [
+    ("USD", "US Dollar ($)"),
+    ("INR", "Indian Rupee (₹)"),
+    ("EUR", "Euro (€)"),
+    ("GBP", "British Pound (£)"),
+    ("JPY", "Japanese Yen (¥)"),
+    ("AUD", "Australian Dollar (A$)"),
+    ("CAD", "Canadian Dollar (C$)"),
+    ("SGD", "Singapore Dollar (S$)"),
+    ("AED", "UAE Dirham (د.إ)"),
+    ("CHF", "Swiss Franc (CHF)"),
+    ("CNY", "Chinese Yuan (¥)"),
+    ("NZD", "New Zealand Dollar (NZ$)"),
+    ("KRW", "South Korean Won (₩)"),
+    ("BRL", "Brazilian Real (R$)"),
+    ("ZAR", "South African Rand (R)")
+]
+
+
+@app.route("/settings", methods=["GET", "POST"])
 @login_required
 def settings():
 
-    return render_template("settings.html")
+    if request.method == "POST":
+
+        selected_currency = request.form.get("currency", "").upper()
+
+        allowed_currencies = [
+            code for code, name in SUPPORTED_CURRENCIES
+        ]
+
+        if selected_currency not in allowed_currencies:
+            flash("Please select a valid currency.", "error")
+            return redirect(url_for("settings"))
+
+        users_collection.update_one(
+            {"_id": ObjectId(current_user.id)},
+            {"$set": {"currency": selected_currency}}
+        )
+
+        flash("Currency preference updated successfully!", "success")
+        return redirect(url_for("settings"))
+
+    return render_template(
+        "settings.html",
+        currencies=SUPPORTED_CURRENCIES
+    )
 
 
 # ==========================================

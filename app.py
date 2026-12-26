@@ -124,9 +124,13 @@ def convert_amount(amount, from_currency, to_currency, rates_cache):
 # TRANSACTIONS PAGE
 # ==========================================
 
+
 @app.route("/transactions")
 @login_required
 def transactions():
+
+    target_currency = current_user.currency
+    rates_cache = {}
 
     all_transactions = list(
         transactions_collection.find(
@@ -134,19 +138,61 @@ def transactions():
         ).sort("_id", -1)
     )
 
-    return render_template(
-        "transactions.html",
-        transactions=all_transactions
+    try:
+        for transaction in all_transactions:
+
+            original_currency = transaction.get("currency", "INR")
+
+            transaction["display_amount"] = convert_amount(
+                transaction["amount"],
+                original_currency,
+                target_currency,
+                rates_cache
+            )
+
+    except (requests.RequestException, KeyError, ValueError):
+        return "Currency conversion is temporarily unavailable. Please try again.", 503
+
+    currency_symbols = {
+        "USD": "$",
+        "INR": "₹",
+        "EUR": "€",
+        "GBP": "£",
+        "JPY": "¥",
+        "AUD": "A$",
+        "CAD": "C$",
+        "SGD": "S$",
+        "AED": "د.إ",
+        "CHF": "CHF",
+        "CNY": "¥",
+        "NZD": "NZ$",
+        "KRW": "₩",
+        "BRL": "R$",
+        "ZAR": "R"
+    }
+
+    currency_symbol = currency_symbols.get(
+        target_currency, target_currency + " "
     )
 
+    return render_template(
+        "transactions.html",
+        transactions=all_transactions,
+        currency_symbol=currency_symbol,
+        currency_code=target_currency
+    )
 
 # ==========================================
 # BUDGETS PAGE
 # ==========================================
 
+
 @app.route("/budgets")
 @login_required
 def budgets():
+
+    target_currency = current_user.currency
+    rates_cache = {}
 
     current_month = datetime.now().strftime("%Y-%m")
 
@@ -155,25 +201,42 @@ def budgets():
         "month": current_month
     })
 
-    monthly_budget = (
-        budget_data["amount"] if budget_data else 0
-    )
+    monthly_budget = 0
 
-    all_transactions = list(
-        transactions_collection.find(
-            get_user_filter()
+    try:
+        if budget_data:
+            budget_currency = budget_data.get("currency", "INR")
+
+            monthly_budget = convert_amount(
+                budget_data["amount"],
+                budget_currency,
+                target_currency,
+                rates_cache
+            )
+
+        all_transactions = list(
+            transactions_collection.find(get_user_filter())
         )
-    )
 
-    monthly_expenses = 0
+        monthly_expenses = 0
 
-    for transaction in all_transactions:
+        for transaction in all_transactions:
 
-        if (
-            transaction.get("type") == "expense"
-            and transaction.get("date", "").startswith(current_month)
-        ):
-            monthly_expenses += transaction["amount"]
+            if (
+                transaction.get("type") == "expense"
+                and transaction.get("date", "").startswith(current_month)
+            ):
+                original_currency = transaction.get("currency", "INR")
+
+                monthly_expenses += convert_amount(
+                    transaction["amount"],
+                    original_currency,
+                    target_currency,
+                    rates_cache
+                )
+
+    except (requests.RequestException, KeyError, ValueError):
+        return "Currency conversion is temporarily unavailable. Please try again.", 503
 
     remaining_budget = monthly_budget - monthly_expenses
 
@@ -182,14 +245,66 @@ def budgets():
         if monthly_budget > 0 else 0
     )
 
+    currency_symbols = {
+        "USD": "$", "INR": "₹", "EUR": "€",
+        "GBP": "£", "JPY": "¥", "AUD": "A$",
+        "CAD": "C$", "SGD": "S$", "AED": "د.إ",
+        "CHF": "CHF", "CNY": "¥", "NZD": "NZ$",
+        "KRW": "₩", "BRL": "R$", "ZAR": "R"
+    }
+
+    currency_symbol = currency_symbols.get(
+        target_currency, target_currency + " "
+    )
+
     return render_template(
         "budgets.html",
         monthly_budget=monthly_budget,
         monthly_expenses=monthly_expenses,
         remaining_budget=remaining_budget,
-        budget_percentage=budget_percentage
+        budget_percentage=budget_percentage,
+        currency_symbol=currency_symbol,
+        currency_code=target_currency
     )
 
+
+# ==========================================
+# SAVE MONTHLY BUDGET
+# ==========================================
+
+@app.route("/set-budget", methods=["POST"])
+@login_required
+def set_budget():
+
+    budget = request.form.get("budget")
+
+    try:
+        amount = float(budget)
+
+        if amount <= 0:
+            return "Budget must be greater than zero.", 400
+
+    except (ValueError, TypeError):
+        return "Please enter a valid budget amount.", 400
+
+    current_month = datetime.now().strftime("%Y-%m")
+
+    budgets_collection.update_one(
+        {
+            **get_user_filter(),
+            "month": current_month
+        },
+        {
+            "$set": {
+                "amount": amount,
+                "currency": current_user.currency,
+                "month": current_month
+            }
+        },
+        upsert=True
+    )
+
+    return redirect(url_for("budgets"))
 
 # ==========================================
 # ANALYTICS PAGE

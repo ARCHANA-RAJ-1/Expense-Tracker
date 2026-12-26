@@ -19,17 +19,17 @@
 
         <div class="budget-card">
             <p>Monthly Budget</p>
-            <h2>₹{{ "%.2f"|format(monthly_budget) }}</h2>
+            <h2>{{ currency_symbol }}{{ "%.2f"|format(monthly_budget) }}</h2>
         </div>
 
         <div class="budget-card">
             <p>Amount Spent</p>
-            <h2>₹{{ "%.2f"|format(monthly_expenses) }}</h2>
+            <h2>{{ currency_symbol }}{{ "%.2f"|format(monthly_expenses) }}</h2>
         </div>
 
         <div class="budget-card">
             <p>Remaining Budget</p>
-            <h2>₹{{ "%.2f"|format(remaining_budget) }}</h2>
+            <h2>{{ currency_symbol }}{{ "%.2f"|format(remaining_budget) }}</h2>
         </div>
 
     </div>
@@ -45,7 +45,7 @@
             <input
                 type="number"
                 name="budget"
-                placeholder="Enter monthly budget"
+                placeholder="Enter monthly budget ({{ currency_code }})"
                 min="0.01"
                 step="0.01"
                 required

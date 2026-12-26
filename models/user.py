@@ -12,6 +12,16 @@ class User(UserMixin):
         self.email = user_data["email"]
         self.currency = user_data.get("currency", "INR")
 
+        self.account_type = user_data.get(
+            "account_type", "Personal"
+        )
+
+        self.company_name = user_data.get("company_name", "")
+        self.organization_name = user_data.get("organization_name", "")
+        self.department = user_data.get("department", "")
+        self.institution_name = user_data.get("institution_name", "")
+        self.course = user_data.get("course", "")
+
     @staticmethod
     def get(user_id):
         try:

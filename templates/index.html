@@ -53,6 +53,26 @@ Dashboard
             required
         >
 
+        <label>Transaction Currency</label>
+
+        <select name="currency" required>
+            <option value="INR" {% if currency_code == "INR" %}selected{% endif %}>INR - Indian Rupee (₹)</option>
+            <option value="USD" {% if currency_code == "USD" %}selected{% endif %}>USD - US Dollar ($)</option>
+            <option value="EUR" {% if currency_code == "EUR" %}selected{% endif %}>EUR - Euro (€)</option>
+            <option value="GBP" {% if currency_code == "GBP" %}selected{% endif %}>GBP - British Pound (£)</option>
+            <option value="JPY" {% if currency_code == "JPY" %}selected{% endif %}>JPY - Japanese Yen (¥)</option>
+            <option value="AUD" {% if currency_code == "AUD" %}selected{% endif %}>AUD - Australian Dollar (A$)</option>
+            <option value="CAD" {% if currency_code == "CAD" %}selected{% endif %}>CAD - Canadian Dollar (C$)</option>
+            <option value="SGD" {% if currency_code == "SGD" %}selected{% endif %}>SGD - Singapore Dollar (S$)</option>
+            <option value="AED" {% if currency_code == "AED" %}selected{% endif %}>AED - UAE Dirham</option>
+            <option value="CHF" {% if currency_code == "CHF" %}selected{% endif %}>CHF - Swiss Franc</option>
+            <option value="CNY" {% if currency_code == "CNY" %}selected{% endif %}>CNY - Chinese Yuan (¥)</option>
+            <option value="NZD" {% if currency_code == "NZD" %}selected{% endif %}>NZD - New Zealand Dollar</option>
+            <option value="KRW" {% if currency_code == "KRW" %}selected{% endif %}>KRW - South Korean Won (₩)</option>
+            <option value="BRL" {% if currency_code == "BRL" %}selected{% endif %}>BRL - Brazilian Real (R$)</option>
+            <option value="ZAR" {% if currency_code == "ZAR" %}selected{% endif %}>ZAR - South African Rand (R)</option>
+        </select>
+
         <input
             type="text"
             name="category"
@@ -84,7 +104,7 @@ Dashboard
         <input
             type="number"
             name="budget"
-            placeholder="Enter your monthly budget"
+            placeholder="Enter your monthly budget ({{ currency_code }})"
             min="0.01"
             step="0.01"
             required
@@ -186,7 +206,6 @@ Dashboard
 {% endblock %}
 
 
-<!-- CHART.JS -->
 {% block extra_js %}
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -195,6 +214,7 @@ Dashboard
 
     const labels = {{ category_labels | tojson }};
     const values = {{ category_values | tojson }};
+    const currencyCode = {{ currency_code | tojson }};
 
     const ctx = document.getElementById('expenseChart');
 
@@ -206,7 +226,7 @@ Dashboard
             labels: labels,
 
             datasets: [{
-                label: 'Expenses',
+                label: `Expenses (${currencyCode})`,
                 data: values
             }]
         },

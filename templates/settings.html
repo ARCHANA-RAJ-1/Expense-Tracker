@@ -2,7 +2,6 @@
 {% extends "base.html" %}
 
 {% block title %}Settings | RupeeFlow{% endblock %}
-
 {% block page_heading %}Settings{% endblock %}
 
 {% block content %}
@@ -14,7 +13,6 @@
         <p>Manage your profile and financial preferences.</p>
     </div>
 
-    <!-- FLASH MESSAGES -->
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% for category, message in messages %}
             <div class="flash {{ category }}">{{ message }}</div>
@@ -26,7 +24,7 @@
 
         <div class="settings-heading">
             <h3>Profile Information</h3>
-            <p>Your registered account details.</p>
+            <p>Manage your personal and account information.</p>
         </div>
 
         <div class="profile-preview">
@@ -37,27 +35,97 @@
             <div>
                 <h4>{{ current_user.name }}</h4>
                 <p>{{ current_user.email }}</p>
+                <span>{{ current_user.account_type }} Account</span>
             </div>
         </div>
 
-        <div class="settings-field">
-            <label>Display Name</label>
-            <input type="text" value="{{ current_user.name }}" disabled>
-        </div>
+        <form method="POST" action="{{ url_for('settings') }}">
 
-        <div class="settings-field">
-            <label>Email Address</label>
-            <input type="email" value="{{ current_user.email }}" disabled>
-        </div>
+            <input type="hidden" name="action" value="profile">
 
-        <div class="settings-field">
-            <label>Account Type</label>
-            <input type="text" value="Personal Account" disabled>
-        </div>
+            <div class="settings-field">
+                <label>Display Name</label>
+                <input
+                    type="text"
+                    name="name"
+                    value="{{ current_user.name }}"
+                    maxlength="50"
+                    required
+                >
+            </div>
 
-        <p class="settings-note">
-            Profile editing will be available in a future update.
-        </p>
+            <div class="settings-field">
+                <label>Account Type</label>
+                <input
+                    type="text"
+                    value="{{ current_user.account_type }} Account"
+                    readonly
+                >
+            </div>
+
+            <div class="settings-field">
+                <label>Email Address</label>
+                <input
+                    type="email"
+                    value="{{ current_user.email }}"
+                    disabled
+                >
+            </div>
+
+            <!-- BUSINESS DETAILS -->
+            {% if current_user.account_type == "Business" %}
+
+                <h3>Business Information</h3>
+
+                <div class="settings-field">
+                    <label>Business / Company Name</label>
+                    <input
+                        type="text"
+                        value="{{ current_user.company_name }}"
+                        readonly
+                    >
+                </div>
+
+                <div class="settings-field">
+                    <label for="department">Department (Optional)</label>
+                    <input
+                        type="text"
+                        id="department"
+                        name="department"
+                        value="{{ current_user.department }}"
+                        maxlength="100"
+                    >
+                </div>
+
+            {% elif current_user.account_type == "Student" %}
+
+                <h3>Student Information</h3>
+
+                <div class="settings-field">
+                    <label>Institution Name</label>
+                    <input
+                        type="text"
+                        value="{{ current_user.institution_name }}"
+                        readonly
+                    >
+                </div>
+
+                <div class="settings-field">
+                    <label>Course / Department</label>
+                    <input
+                        type="text"
+                        value="{{ current_user.course }}"
+                        readonly
+                    >
+                </div>
+
+            {% endif %}
+
+            <button type="submit" class="settings-save-btn">
+                Save Profile
+            </button>
+
+        </form>
 
     </div>
 
@@ -66,23 +134,23 @@
 
         <div class="settings-heading">
             <h3>Currency Preferences</h3>
-            <p>Choose the default currency for your RupeeFlow account.</p>
+            <p>Choose your preferred account currency.</p>
         </div>
 
         <form method="POST" action="{{ url_for('settings') }}">
+
+            <input type="hidden" name="action" value="currency">
 
             <div class="settings-field">
                 <label for="currency">Default Currency</label>
 
                 <select name="currency" id="currency" required>
-
                     {% for code, currency_name in currencies %}
                         <option value="{{ code }}"
                             {% if current_user.currency == code %}selected{% endif %}>
                             {{ currency_name }} — {{ code }}
                         </option>
                     {% endfor %}
-
                 </select>
             </div>
 
@@ -93,8 +161,8 @@
         </form>
 
         <p class="settings-note">
-            Your selected currency will become your account's preferred
-            base currency. Currency conversion will be added separately.
+            Your selected currency is used as your preferred
+            base currency for financial displays.
         </p>
 
     </div>
@@ -123,7 +191,6 @@
     <div class="settings-card about-card">
 
         <h3>About RupeeFlow</h3>
-
         <p>Your Money. Your Momentum.</p>
 
         <p>

@@ -310,38 +310,64 @@ def set_budget():
 # ANALYTICS PAGE
 # ==========================================
 
+
 @app.route("/analytics")
 @login_required
 def analytics():
 
+    target_currency = current_user.currency
+    rates_cache = {}
+
     transactions = list(
-        transactions_collection.find(
-            get_user_filter()
-        )
+        transactions_collection.find(get_user_filter())
     )
 
     total_income = 0
     total_expenses = 0
     category_totals = {}
 
-    for transaction in transactions:
+    try:
+        for transaction in transactions:
 
-        if transaction.get("type") == "income":
+            original_currency = transaction.get("currency", "INR")
 
-            total_income += transaction["amount"]
-
-        elif transaction.get("type") == "expense":
-
-            total_expenses += transaction["amount"]
-
-            category = transaction.get("category", "Other")
-
-            category_totals[category] = (
-                category_totals.get(category, 0)
-                + transaction["amount"]
+            converted_amount = convert_amount(
+                transaction["amount"],
+                original_currency,
+                target_currency,
+                rates_cache
             )
 
+            if transaction.get("type") == "income":
+                total_income += converted_amount
+
+            elif transaction.get("type") == "expense":
+
+                total_expenses += converted_amount
+
+                category = transaction.get("category", "Other")
+
+                category_totals[category] = (
+                    category_totals.get(category, 0)
+                    + converted_amount
+                )
+
+    except (requests.RequestException, KeyError, ValueError):
+        return "Currency conversion is temporarily unavailable. Please try again.", 503
+
     balance = total_income - total_expenses
+
+    currency_symbols = {
+        "USD": "$", "INR": "₹", "EUR": "€",
+        "GBP": "£", "JPY": "¥", "AUD": "A$",
+        "CAD": "C$", "SGD": "S$", "AED": "د.إ",
+        "CHF": "CHF", "CNY": "¥", "NZD": "NZ$",
+        "KRW": "₩", "BRL": "R$", "ZAR": "R"
+    }
+
+    currency_symbol = currency_symbols.get(
+        target_currency, target_currency + " "
+    )
 
     return render_template(
         "analytics.html",
@@ -349,7 +375,9 @@ def analytics():
         total_expenses=total_expenses,
         balance=balance,
         category_labels=list(category_totals.keys()),
-        category_values=list(category_totals.values())
+        category_values=list(category_totals.values()),
+        currency_symbol=currency_symbol,
+        currency_code=target_currency
     )
 
 
@@ -386,37 +414,74 @@ SUPPORTED_CURRENCIES = [
     ("ZAR", "South African Rand (R)")
 ]
 
-
 @app.route("/settings", methods=["GET", "POST"])
 @login_required
 def settings():
 
     if request.method == "POST":
 
-        selected_currency = request.form.get("currency", "").upper()
+        action = request.form.get("action")
 
-        allowed_currencies = [
-            code for code, name in SUPPORTED_CURRENCIES
-        ]
+        # UPDATE PROFILE
+        if action == "profile":
 
-        if selected_currency not in allowed_currencies:
-            flash("Please select a valid currency.", "error")
+            new_name = request.form.get("name", "").strip()
+
+            if not new_name or len(new_name) > 50:
+                flash("Enter a valid display name.", "error")
+                return redirect(url_for("settings"))
+
+            profile_data = {
+                "name": new_name
+            }
+
+            # Department can be edited for Business accounts
+            if current_user.account_type == "Business":
+
+                department = request.form.get(
+                    "department", ""
+                ).strip()
+
+                profile_data["department"] = department
+
+            users_collection.update_one(
+                {"_id": ObjectId(current_user.id)},
+                {"$set": profile_data}
+            )
+
+            flash("Profile updated successfully!", "success")
             return redirect(url_for("settings"))
 
-        users_collection.update_one(
-            {"_id": ObjectId(current_user.id)},
-            {"$set": {"currency": selected_currency}}
-        )
+        # UPDATE CURRENCY
+        elif action == "currency":
 
-        flash("Currency preference updated successfully!", "success")
+            selected_currency = request.form.get(
+                "currency", ""
+            ).upper()
+
+            allowed_currencies = [
+                code for code, name in SUPPORTED_CURRENCIES
+            ]
+
+            if selected_currency not in allowed_currencies:
+                flash("Please select a valid currency.", "error")
+                return redirect(url_for("settings"))
+
+            users_collection.update_one(
+                {"_id": ObjectId(current_user.id)},
+                {"$set": {"currency": selected_currency}}
+            )
+
+            flash("Currency preference updated successfully!", "success")
+            return redirect(url_for("settings"))
+
+        flash("Invalid settings request.", "error")
         return redirect(url_for("settings"))
 
     return render_template(
         "settings.html",
         currencies=SUPPORTED_CURRENCIES
     )
-
-
 # ==========================================
 # DASHBOARD
 # ==========================================

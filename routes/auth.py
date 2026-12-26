@@ -8,6 +8,8 @@ from models.user import User
 auth = Blueprint("auth", __name__)
 
 
+
+
 @auth.route("/register", methods=["GET", "POST"])
 def register():
 
@@ -21,6 +23,10 @@ def register():
         password = request.form.get("password", "")
         confirm_password = request.form.get("confirm_password", "")
 
+        account_type = request.form.get("account_type", "Personal")
+
+        allowed_account_types = ["Personal", "Business", "Student"]
+
         if not name or not email or not password:
             flash("All fields are required.", "error")
             return redirect(url_for("auth.register"))
@@ -33,6 +39,10 @@ def register():
             flash("Passwords do not match.", "error")
             return redirect(url_for("auth.register"))
 
+        if account_type not in allowed_account_types:
+            flash("Please select a valid account type.", "error")
+            return redirect(url_for("auth.register"))
+
         if users_collection.find_one({"email": email}):
             flash("An account with this email already exists.", "error")
             return redirect(url_for("auth.register"))
@@ -41,8 +51,44 @@ def register():
             "name": name,
             "email": email,
             "password": generate_password_hash(password),
-            "currency": "INR"
+            "currency": "INR",
+            "account_type": account_type,
+            "company_name": "",
+            "organization_name": "",
+            "department": "",
+            "institution_name": "",
+            "course": ""
         }
+
+        if account_type == "Business":
+
+            company_name = request.form.get("company_name", "").strip()
+            organization_name = request.form.get("organization_name", "").strip()
+            department = request.form.get("department", "").strip()
+
+            if not company_name or not organization_name or not department:
+                flash("Please complete all business details.", "error")
+                return redirect(url_for("auth.register"))
+
+            user_data.update({
+                "company_name": company_name,
+                "organization_name": organization_name,
+                "department": department
+            })
+
+        elif account_type == "Student":
+
+            institution_name = request.form.get("institution_name", "").strip()
+            course = request.form.get("course", "").strip()
+
+            if not institution_name or not course:
+                flash("Please complete your student details.", "error")
+                return redirect(url_for("auth.register"))
+
+            user_data.update({
+                "institution_name": institution_name,
+                "course": course
+            })
 
         result = users_collection.insert_one(user_data)
 
@@ -50,11 +96,9 @@ def register():
         login_user(new_user)
 
         flash("Account created successfully!", "success")
-
         return redirect(url_for("home"))
 
     return render_template("register.html")
-
 
 @auth.route("/login", methods=["GET", "POST"])
 def login():

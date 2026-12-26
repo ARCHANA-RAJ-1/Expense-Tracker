@@ -286,3 +286,34 @@ button:hover {
         text-align: center;
     }
 }
+.account-type-display {
+    width: 100%;
+    padding: 15px 18px;
+    background: #172536;
+    color: #ffffff;
+    border: 1px solid #d6c58b;
+    border-radius: 10px;
+    font-size: 16px;
+    box-sizing: border-box;
+    cursor: default;
+}
+ .locked-field {
+    background-color: #172536 !important;
+    color: #ffffff !important;
+    cursor: default;
+    opacity: 1;
+    pointer-events: none;
+} 
+.settings-field input.account-type-box {
+    display: block;
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid #d6c58b;
+    border-radius: 10px;
+    background: #172536;
+    color: #ffffff;
+    font-size: 16px;
+    box-sizing: border-box;
+    cursor: default;
+    opacity: 1;
+}

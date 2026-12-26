@@ -19,17 +19,17 @@
 
         <div class="analytics-card">
             <p>Total Income</p>
-            <h2>₹{{ "%.2f"|format(total_income) }}</h2>
+            <h2>{{ currency_symbol }}{{ "%.2f"|format(total_income) }}</h2>
         </div>
 
         <div class="analytics-card">
             <p>Total Expenses</p>
-            <h2>₹{{ "%.2f"|format(total_expenses) }}</h2>
+            <h2>{{ currency_symbol }}{{ "%.2f"|format(total_expenses) }}</h2>
         </div>
 
         <div class="analytics-card">
             <p>Available Balance</p>
-            <h2>₹{{ "%.2f"|format(balance) }}</h2>
+            <h2>{{ currency_symbol }}{{ "%.2f"|format(balance) }}</h2>
         </div>
 
     </div>
@@ -60,6 +60,9 @@
 
 <script>
 
+    const currencyCode = {{ currency_code|tojson }};
+    const currencySymbol = {{ currency_symbol|tojson }};
+
     const totalIncome = {{ total_income|tojson }};
     const totalExpenses = {{ total_expenses|tojson }};
 
@@ -76,7 +79,7 @@
             labels: ["Income", "Expenses"],
 
             datasets: [{
-                label: "Amount (₹)",
+                label: `Amount (${currencyCode})`,
                 data: [totalIncome, totalExpenses],
                 backgroundColor: ["#23866A", "#D46C65"],
                 borderRadius: 8
@@ -89,6 +92,14 @@
             plugins: {
                 legend: {
                     display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return currencySymbol +
+                                context.parsed.y.toFixed(2);
+                        }
+                    }
                 }
             }
         }
@@ -125,6 +136,15 @@
             plugins: {
                 legend: {
                     position: "bottom"
+                },
+                tooltip: {
+                    callbacks: {
+                          label: function(context) {
+                            return context.label + ": " +
+                                currencySymbol +
+                                context.parsed.toFixed(2);
+                        }
+                    }
                 }
             }
         }
